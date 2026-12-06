@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantau CPNS 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical newsroom tool for job-seekers, direct and calm
+   IDEA: an official formation sheet (lembar formasi) with a red approval stamp
+   PICTURE: the live list of formations with seat bars, opening mid-use on Teknik Informatika
+   COLOUR and TYPE: white paper, ink, deep civil-service blue, one red stamp accent; Archivo + Inter
+   LAYOUT: blue strip with jurusan chips, figure row, filters, list beside seats-per-instansi bars */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b0f1c);--paper:light-dark(#ffffff,#131a2e);--ink:light-dark(#111522,#e9ecf5);--mute:light-dark(#5b6275,#9aa3ba);--line:light-dark(#dfe3ee,#26304a);--blue:light-dark(#1638c9,#5b7bff);--blue2:light-dark(#e8edff,#1a2550);--red:light-dark(#d1202f,#ff5a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding:22px 0 18px}
+.top h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:6px 0 14px;color:#dfe6ff;max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #ffffff66;background:transparent;color:#fff;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+.chip b{font-weight:800;margin-left:6px;opacity:.85}
+.chip[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.dl{display:inline-block;margin-top:14px;font-size:14px;color:#fff;background:#00000026;border-radius:8px;padding:6px 10px}
+.dl i{width:9px;height:9px;border-radius:50%;background:#ff5a66;display:inline-block;margin-right:8px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Pantau CPNS 2026: formasi buat jurusanmu</h1>
+  <p>Data resmi Seleksi CASN Nasional 2026 dari portal SSCASN BKN, dirangkum per jurusan. Pilih jurusan, saring, lalu urutkan.</p>
+  <div class="chips" id="chips" role="group" aria-label="Pilih jurusan"></div>
+  <div class="dl"><i></i>Pendaftaran SSCASN dibuka sampai <strong>21 Desember 2026</strong></div>
+</div></header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.k{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k .num{font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.05;white-space:nowrap}
+.k span{display:block;color:var(--mute);font-size:14px}
+.k.hot .num{color:var(--red)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap">
+<section class="kpis" aria-live="polite">
+  <div class="k"><div class="num" id="kF">0</div><span>formasi menerima jurusan ini</span></div>
+  <div class="k hot"><div class="num" id="kK">0</div><span>kursi (total kebutuhan)</span></div>
+  <div class="k"><div class="num" id="kI">0</div><span>instansi pusat</span></div>
+  <div class="k"><div class="num" id="kG">0</div><span>estimasi gaji tertinggi / bulan</span></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.bar label{display:grid;gap:4px;font-size:13px;color:var(--mute);flex:1 1 200px}
+.bar select,.bar input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:1 1 260px}
+.seg button{flex:1;min-height:44px;border:0;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.reset{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:0 14px;cursor:pointer}
+</style>
+<section class="bar" aria-label="Saring dan urutkan">
+  <label>Instansi<select id="fInst"><option value="">Semua instansi</option></select></label>
+  <label>Jenis formasi<select id="fJen"><option value="">Semua jenis</option></select></label>
+  <label>Cari jabatan<input id="fQ" type="search" placeholder="mis. pranata komputer"></label>
+  <div class="seg" role="group" aria-label="Urutkan">
+    <button data-s="k" aria-pressed="true">Kursi terbanyak</button>
+    <button data-s="g" aria-pressed="false">Gaji tertinggi</button>
+  </div>
+  <button class="reset" id="reset">Reset</button>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin:16px 0 8px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px}
+.card h2{font-size:20px;margin:12px 0 4px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.row h3{margin:0;font-size:16px;line-height:1.3;text-transform:capitalize}
+.row .in{font-size:14px;color:var(--mute)}
+.row .loc{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;margin-right:6px;background:var(--blue2);color:var(--blue)}
+.tag.r{background:transparent;border:1.5px solid var(--red);color:var(--red);transform:rotate(-2deg)}
+.seat{text-align:right;white-space:nowrap}
+.seat .num{font-size:24px;font-weight:800;line-height:1}
+.seat small{display:block;color:var(--mute);font-size:12px}
+.sb{grid-column:1/-1;height:6px;background:var(--blue2);border-radius:4px;overflow:hidden}
+.sb i{display:block;height:100%;background:var(--blue)}
+.more{width:100%;min-height:44px;margin-top:8px;border:1px dashed var(--line);background:transparent;border-radius:8px;cursor:pointer;font-weight:600}
+.empty{padding:28px 0;color:var(--mute);text-align:center}
+.hb{display:grid;gap:9px;margin:8px 0}
+.hb div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.hb em{font-style:normal;font-weight:700;white-space:nowrap}
+.hb s{grid-column:1/-1;height:10px;background:var(--blue2);border-radius:3px;text-decoration:none;overflow:hidden}
+.hb s i{display:block;height:100%;background:var(--red)}
+</style>
+<div class="grid">
+  <section class="card" aria-label="Daftar formasi">
+    <h2 id="lt">Formasi</h2>
+    <p class="meta" id="lm"></p>
+    <div id="list"></div>
+    <button class="more" id="more" hidden>Tampilkan lebih banyak</button>
+  </section>
+  <aside class="card" aria-label="Kursi per instansi">
+    <h2>Kursi per instansi</h2>
+    <p class="meta">Untuk jurusan terpilih, setelah saringan jenis formasi.</p>
+    <div class="hb" id="hb"></div>
+  </aside>
+</div>
+
+<style>
+.foot{color:var(--mute);font-size:14px;padding:16px 0 40px;border-top:1px solid var(--line);margin-top:16px}
+.foot p{margin:6px 0;max-width:80ch}
+.foot a{color:var(--blue)}
+</style>
+<footer class="foot">
+  <p><strong>Sumber:</strong> daftar formasi Seleksi CASN Nasional 2026 di <a href="https://sscasn.bkn.go.id/daftar-formasi/">sscasn.bkn.go.id</a>, diambil 6 Desember 2026. Total portal: 21.429 formasi. Jadwal pendaftaran 27 November – 21 Desember 2026.</p>
+  <p>Satu baris di daftar menggabungkan formasi dengan instansi, jabatan, jenis formasi, dan rentang gaji yang sama; contoh lokasi ditampilkan maksimal dua. Gaji adalah estimasi penghasilan yang tercantum di SSCASN. Portal tidak menampilkan jumlah pelamar per formasi, jadi dashboard ini tidak memuatnya. Selalu cek detail dan syarat lengkap di SSCASN sebelum mendaftar.</p>
+  <p>Dibuat oleh Saifan Nur.</p>
+</footer>
+</main>
+
+<script>
+const D={"J":["S-1 TEKNIK INFORMATIKA","S-1 SISTEM INFORMASI","S-1 TEKNOLOGI INFORMASI","S-1 ILMU KOMPUTER","S-1 INFORMATIKA","S-1 TEKNIK KOMPUTER","S-1 SAINS DATA"],"inst":["Badan Gizi Nasional","Badan Intelijen Negara","Badan Pemeriksa Keuangan","Badan Pengawasan Keuangan dan Pembangunan","Badan Pusat Statistik","Kejaksaan Republik Indonesia","Kementerian Hak Asasi Manusia","Kementerian Hukum","Kementerian Imigrasi dan Pemasyarakatan","Kementerian Kehutanan","Kementerian Kelautan dan Perikanan","Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional","Kementerian Keuangan","Kementerian Koperasi","Kementerian Luar Negeri","Kementerian Pendidikan Dasar dan Menengah","Kementerian Pertanian","Kepolisian Negara","Mahkamah Agung RI"],"jab":["PENELAAH TEKNIS KEBIJAKAN","Analis Kebijakan Ahli Pertama","Pranata Komputer Ahli Pertama","Statistisi Ahli Pertama","Analis Sumber Daya Manusia Aparatur Ahli Pertama","Sandiman Ahli Pertama","Manggala Informatika Ahli Pertama","PENELAAH TEKNIS INTELIJEN","Penata Kelola Intelijen Ahli Pertama","Pemeriksa Ahli Pertama","Pranata Hubungan Masyarakat Ahli Pertama","Auditor Ahli Pertama","Analis Kekayaan Intelektual Ahli Pertama","Penata Kelola Informatika SPBE Ahli Pertama","Analis Keimigrasian Ahli Pertama","Pengelola Pengadaan Barang/Jasa Ahli Pertama","Perencana Ahli Pertama","Arsiparis Ahli Pertama","Analis Pasar Hasil Perikanan Ahli Pertama","Penata Perizinan Ahli Pertama","PENATA KELOLA KELAUTAN DAN PERIKANAN","Penyuluh Keluarga Berencana Ahli Pertama","PENATA KELOLA SISTEM DAN TEKNOLOGI INFORMASI","Pranata Informasi Diplomatik Ahli Pertama","Pengembang Teknologi Pembelajaran Ahli Pertama","PENGEMBANG BUKU ELEKTRONIK"],"jen":["UMUM","PENYANDANG DISABILITAS","LULUSAN TERBAIK","PUTRA/PUTRI PAPUA"],"rows":[[0,0,0,6360,7701,7,323,969,"KPPG Kelas II Penajam Paser Utara; KPPG Kelas II Halmahera Utara"],[0,0,0,6360,7701,26,76,76,"KPPG Kelas I Banten; KPPG Kelas I Jawa Tengah"],[0,0,1,6360,7701,18,1,1,"Deputi Bidang Sistem dan Tata Kelola"],[0,0,1,6360,7701,3,1,1,"Inspektorat Utama"],[0,0,0,6360,7701,3,39,112,"KPPG Kelas I Aceh; KPPG Kelas I Bangka Belitung"],[0,0,1,6360,7701,2,5,6,"Inspektorat Utama"],[0,0,0,6360,7701,2,5,24,"Deputi Bidang Sistem dan Tata Kelola; Inspektorat Utama"],[0,1,2,6904,8735,64,1,1,"Deputi Bidang Penyediaan dan Penyaluran"],[0,1,0,6904,8735,64,4,14,"Deputi Bidang Penyediaan dan Penyaluran; Deputi Bidang Promosi dan Kerja Sama"],[0,0,0,6360,7701,18,1,4,"Deputi Bidang Sistem dan Tata Kelola"],[0,2,0,6904,8735,62,3,26,"Pusat Data dan Sistem Informasi; Sekretariat Utama"],[0,3,0,6904,8735,64,1,8,"Pusat Data dan Sistem Informasi"],[0,1,0,6904,8735,66,1,3,"Deputi Bidang Sistem dan Tata Kelola"],[0,0,3,6360,7701,3,6,6,"KPPG Kelas I Papua Pegunungan; KPPG Kelas I Papua Tengah"],[0,1,2,6904,8735,2,1,1,"Deputi Bidang Sistem dan Tata Kelola"],[0,0,1,6360,7701,16,1,1,"Deputi Bidang Sistem dan Tata Kelola"],[0,1,2,6904,8735,66,1,1,"Deputi Bidang Sistem dan Tata Kelola"],[0,4,0,6904,8735,2,1,3,"Pusat Data dan Sistem Informasi"],[0,0,0,6360,7701,16,1,4,"Deputi Bidang Sistem dan Tata Kelola"],[0,1,0,6904,8735,2,1,3,"Deputi Bidang Sistem dan Tata Kelola"],[0,5,0,6904,8735,60,1,1,"Pusat Data dan Sistem Informasi"],[0,6,0,6904,8735,31,1,3,"Pusat Data dan Sistem Informasi"],[1,7,0,4500,6500,29,1,1,"Deputi Bidang Kontra Intelijen"],[1,7,0,4500,6500,50,2,2,"Deputi Bidang Intelijen Siber; Deputi Bidang Intelijen Teknologi"],[1,7,0,4500,6500,16,1,1,"Inspektorat Utama"],[1,7,0,4500,6500,1,1,2,"Sekretariat Utama"],[1,7,0,4500,6500,42,2,2,"Deputi Bidang Intelijen Siber"],[1,7,0,4500,6500,2,6,10,"Sekretariat Utama"],[1,7,0,4500,6500,72,2,2,"Deputi Bidang Kontra Intelijen"],[1,7,0,4500,6500,19,1,1,"Sekretariat Utama"],[1,8,0,4500,6500,2,1,1,"Sekretariat Utama"],[1,7,0,4500,6500,3,1,1,"Deputi Bidang Analisis dan Produksi Intelijen"],[1,7,0,4500,6500,11,1,1,"Sekretariat Utama"],[2,2,0,17000,18000,34,2,9,"Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara; Regional Jawa"],[2,9,0,18000,19000,32,2,23,"Regional Jawa; Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara"],[2,9,0,18000,19000,2,2,31,"Regional Jawa; Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara"],[3,10,1,9600,11500,1,1,20,"Badan Pengawasan Keuangan dan Pembangunan"],[3,11,0,9600,11500,57,1,225,"Badan Pengawasan Keuangan dan Pembangunan"],[3,10,0,9600,11500,1,1,47,"Badan Pengawasan Keuangan dan Pembangunan"],[3,0,0,8300,10000,1,1,69,"Badan Pengawasan Keuangan dan Pembangunan"],[4,2,0,6791,9415,127,34,240,"Provinsi Kalimantan Tengah; Provinsi Sumatera Utara"],[4,3,1,6791,9400,64,1,2,"Provinsi Kalimantan Barat"],[4,3,0,6791,9415,64,33,6195,"Provinsi Kepulauan Bangka Belitung; Provinsi Papua"],[4,2,1,6791,9415,127,33,33,"Provinsi Sumatera Selatan; Provinsi Jawa Timur"],[4,3,1,6791,9415,64,26,112,"Provinsi Sulawesi Utara; Provinsi Sumatera Barat"],[4,3,0,6791,9400,64,2,172,"Provinsi Bali; Provinsi Kalimantan Barat"],[4,2,0,6791,9300,127,1,3,"Provinsi Banten"],[4,2,3,6791,9415,127,2,6,"Provinsi Papua; Provinsi Papua Barat"],[4,3,3,6791,9415,64,2,521,"Provinsi Papua; Provinsi Papua Barat"],[4,2,1,6791,9300,127,1,1,"Provinsi Banten"],[5,5,0,8491,9098,63,1,226,"Kejaksaan Agung Jakarta"],[5,5,2,8491,9098,63,1,26,"Kejaksaan Agung Jakarta"],[5,5,3,8491,9098,63,1,8,"Kejaksaan Agung Jakarta"],[6,2,0,7381,9170,63,1,6,"Kementerian Hak Asasi Manusia"],[7,12,1,7381,9170,8,1,4,"Kementerian Hukum - Unit Utama"],[7,13,3,7381,9170,47,1,1,"Kementerian Hukum - Kantor Wilayah"],[7,12,2,7381,9170,8,1,3,"Kementerian Hukum - Unit Utama"],[7,12,3,7381,9170,8,1,4,"Kementerian Hukum - Kantor Wilayah"],[7,2,0,7381,9170,63,2,186,"Kementerian Hukum - Unit Utama; Kementerian Hukum - Kantor Wilayah"],[7,2,1,7381,9170,63,1,6,"Kementerian Hukum - Unit Utama"],[7,2,2,7381,9170,63,1,5,"Kementerian Hukum - Unit Utama"],[7,13,2,7381,9170,47,1,2,"Kementerian Hukum - Unit Utama"],[7,12,0,7381,9170,8,2,123,"Kementerian Hukum - Unit Utama; Kementerian Hukum - Kantor Wilayah"],[7,13,0,7381,9170,47,2,70,"Kementerian Hukum - Kantor Wilayah; Kementerian Hukum - Unit Utama"],[7,13,1,7381,9170,47,1,3,"Kementerian Hukum - Unit Utama"],[7,2,3,7381,9170,63,1,3,"Kementerian Hukum - Kantor Wilayah"],[8,14,0,6111,7638,11,1,1,"Kantor Wilayah Imigrasi dan Pemasyarakatan 1"],[8,4,2,6111,7638,16,2,12,"Unit Pusat 1; Kantor Wilayah Imigrasi dan Pemasyarakatan 5"],[8,0,0,5567,6959,1,3,80,"UPT Imigrasi dan Pemasyarakatan 1; UPT Imigrasi dan Pemasyarakatan 2"],[8,2,0,6111,7638,4,1,9,"Unit Pusat 1"],[8,14,0,6111,7638,43,4,433,"UPT Imigrasi dan Pemasyarakatan 3; UPT Imigrasi dan Pemasyarakatan 2"],[8,14,2,6111,7638,43,1,15,"Kantor Wilayah Imigrasi dan Pemasyarakatan 2"],[8,4,0,6111,7638,16,8,37,"Kantor Wilayah Imigrasi dan Pemasyarakatan 3; Kantor Wilayah Imigrasi dan Pemasyarakatan 2"],[8,6,2,6111,7638,1,1,1,"Unit Pusat 1"],[8,15,0,6111,7638,1,1,1,"Unit Pusat 1"],[8,14,3,6111,7638,43,1,4,"UPT Imigrasi dan Pemasyarakatan 3"],[8,6,0,6111,7638,1,1,2,"Unit Pusat 1"],[9,4,0,2786,8000,23,135,194,"Ditjen Konservasi Sumber Daya Alam dan Ekosistem; Badan Penyuluhan dan Pengembangan SDM"],[9,16,0,2786,8000,26,68,90,"Ditjen Konservasi Sumber Daya Alam dan Ekosistem"],[9,4,3,2786,8000,23,22,22,"Ditjen Pengelolaan DAS dan Rehabilitasi Hutan; Ditjen Konservasi Sumber Daya Alam dan Ekosistem"],[9,17,1,2786,8000,110,2,2,"Sekretariat Jenderal; Badan Penyuluhan dan Pengembangan SDM"],[9,17,0,2786,8000,110,81,97,"Ditjen Penegakan Hukum Kehutanan; Ditjen Perhutanan Sosial"],[9,1,0,2786,8000,26,21,30,"Badan Penyuluhan dan Pengembangan SDM; Ditjen Planologi Kehutanan"],[9,16,1,2786,8000,26,3,3,"Ditjen Penegakan Hukum Kehutanan; Badan Penyuluhan dan Pengembangan SDM"],[9,2,1,2786,8000,47,4,4,"Ditjen Penegakan Hukum Kehutanan; Inspektorat Jenderal"],[9,4,1,2786,8000,23,9,9,"Ditjen Pengelolaan DAS dan Rehabilitasi Hutan; Sekretariat Jenderal"],[9,2,0,2786,8000,47,10,11,"Ditjen Penegakan Hukum Kehutanan; Badan Penyuluhan dan Pengembangan SDM"],[9,10,0,2786,8000,10,29,40,"Inspektorat Jenderal; Ditjen Konservasi Sumber Daya Alam dan Ekosistem"],[9,16,3,2786,8000,26,2,2,"Ditjen Konservasi Sumber Daya Alam dan Ekosistem; Ditjen Penegakan Hukum Kehutanan"],[9,11,0,2786,8000,3,4,19,"Inspektorat Jenderal"],[9,17,3,2786,8000,110,3,3,"Ditjen Pengelolaan DAS dan Rehabilitasi Hutan"],[9,10,3,2786,8000,10,1,1,"Ditjen Konservasi Sumber Daya Alam dan Ekosistem"],[10,18,0,8000,8500,2,5,39,"Ditjen Penguatan Daya Saing Produk Kelautan dan Perikanan"],[10,4,0,8000,8500,18,6,6,"Badan Penyuluhan dan Pengembangan SDM Kelautan dan Perikanan"],[10,3,0,8000,8500,64,21,22,"Ditjen Perikanan Tangkap"],[10,2,0,8000,8500,31,5,5,"Ditjen Penataan Ruang Laut"],[10,19,0,8000,8500,4,5,5,"Ditjen Pengelolaan Kelautan"],[10,4,1,8000,8500,16,1,1,"Ditjen Perikanan Budi Daya"],[10,19,0,8000,8500,20,8,8,"Ditjen Pengelolaan Kelautan; Ditjen Penataan Ruang Laut"],[10,2,0,8000,8500,1,1,1,"Sekretariat Jenderal"],[10,10,0,8000,8500,3,1,2,"Ditjen Perikanan Budi Daya"],[10,2,0,8000,8500,3,1,4,"Sekretariat Jenderal"],[10,17,0,8000,8500,2,1,4,"Sekretariat Jenderal"],[10,2,0,8000,8500,29,1,1,"Badan Pengendalian dan Pengawasan Mutu Hasil KP"],[10,2,0,8000,8500,39,1,1,"Sekretariat Jenderal"],[10,20,0,7600,7800,3,1,1,"Ditjen Penguatan Daya Saing Produk Kelautan dan Perikanan"],[10,2,1,8000,8500,3,1,1,"Sekretariat Jenderal"],[10,10,0,8000,8500,2,1,11,"Sekretariat Jenderal"],[10,17,1,8000,8500,2,1,1,"Sekretariat Jenderal"],[10,20,0,7600,7800,15,1,5,"Ditjen Pengawasan Sumber Daya Kelautan dan Perikanan"],[10,2,0,8000,8500,27,2,2,"Sekretariat Jenderal; Ditjen Pengelolaan Kelautan"],[10,4,0,8000,8500,16,1,1,"Ditjen Perikanan Budi Daya"],[10,2,0,8000,8500,111,1,1,"Sekretariat Jenderal"],[10,2,0,8000,8500,9,1,1,"Inspektorat Jenderal"],[10,2,0,8000,8500,11,1,1,"Sekretariat Jenderal"],[11,21,0,2786,9024,4,21,381,"Perwakilan BKKBN Provinsi Aceh; Perwakilan BKKBN Provinsi Banten"],[11,21,2,2786,9024,4,16,51,"Perwakilan BKKBN Provinsi Jawa Timur; Perwakilan BKKBN Provinsi Aceh"],[11,22,0,2786,8345,47,22,22,"Perwakilan BKKBN Provinsi Gorontalo; Perwakilan BKKBN Provinsi Kepulauan Riau"],[11,21,3,2786,9024,4,2,6,"Perwakilan BKKBN Provinsi Papua Barat; Perwakilan BKKBN Provinsi Papua"],[11,11,0,2786,9024,3,1,2,"Inspektorat Utama"],[11,2,0,2786,9024,47,1,1,"Perwakilan BKKBN Provinsi Banten"],[11,22,1,2786,8345,47,2,2,"Perwakilan BKKBN Provinsi Jawa Timur; Perwakilan BKKBN Provinsi Aceh"],[11,11,2,2786,9024,3,1,1,"Inspektorat Utama"],[12,0,0,6766,11243,64,10,120,"Sekretariat Jenderal; Direktorat Jenderal Anggaran"],[12,0,0,6766,11243,13,8,60,"Direktorat Jenderal Bea dan Cukai; Badan Teknologi, Informasi, dan Intelijen Keuangan"],[12,0,0,6766,11243,11,2,15,"Sekretariat Jenderal; Ditjen Pengelolaan Pembiayaan dan Risiko"],[12,0,1,6766,11243,13,4,11,"Ditjen Stabilitas dan Pengembangan Sektor Keuangan; Ditjen Kekayaan Negara"],[12,0,1,6766,11243,47,1,8,"Direktorat Jenderal Pajak"],[12,0,1,6766,11243,64,2,3,"Sekretariat Jenderal; Direktorat Jenderal Perbendaharaan"],[12,0,1,6766,11243,11,1,2,"Sekretariat Jenderal"],[12,0,2,6766,11243,64,1,3,"Direktorat Jenderal Bea dan Cukai"],[12,0,2,6766,11243,47,1,4,"Direktorat Jenderal Pajak"],[12,0,2,6766,11243,13,2,5,"Badan Teknologi, Informasi, dan Intelijen Keuangan; Direktorat Jenderal Bea dan Cukai"],[12,0,1,6766,11243,2,1,1,"Ditjen Stabilitas dan Pengembangan Sektor Keuangan"],[12,0,0,6766,11243,2,2,2,"Ditjen Stabilitas dan Pengembangan Sektor Keuangan; Inspektorat Jenderal"],[12,0,2,6766,11243,11,1,1,"Sekretariat Jenderal"],[12,0,0,6766,11243,47,1,74,"Direktorat Jenderal Pajak"],[13,2,0,6090,7921,11,16,28,"Deputi Bidang Kelembagaan dan Digitalisasi Koperasi; Sekretariat Kementerian"],[13,3,0,6090,7921,64,9,14,"Sekretariat Kementerian; Deputi Bidang Kelembagaan dan Digitalisasi Koperasi"],[13,0,0,5546,6887,1,25,36,"Deputi Bidang Pengembangan Talenta dan Daya Saing Koperasi; Sekretariat Kementerian"],[13,0,1,5546,6887,1,5,5,"Deputi Bidang Pengawasan Koperasi"],[13,2,1,6090,7921,11,1,1,"Deputi Bidang Pengawasan Koperasi"],[13,3,2,6090,7921,64,1,1,"Deputi Bidang Kelembagaan dan Digitalisasi Koperasi"],[13,10,0,6090,7921,2,1,2,"Sekretariat Kementerian"],[13,2,2,6090,7921,11,1,1,"Deputi Bidang Kelembagaan dan Digitalisasi Koperasi"],[14,23,0,7500,9500,43,1,40,"Kementerian Luar Negeri"],[15,0,0,6330,7701,41,1,2,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,0,1,6330,7701,8,1,1,"Ditjen Guru dan Tenaga Kependidikan"],[15,16,0,6330,8735,1,9,14,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,0,0,6330,7701,8,1,3,"Ditjen Guru dan Tenaga Kependidikan"],[15,0,0,6330,7701,64,5,11,"Sekretariat Jenderal"],[15,0,1,6330,7701,14,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,22,0,6330,7701,18,7,8,"Ditjen Guru dan Tenaga Kependidikan"],[15,22,0,6330,7701,3,4,7,"Badan Kebijakan Pendidikan Dasar dan Menengah; Sekretariat Jenderal"],[15,24,0,6330,8735,3,1,5,"Ditjen Pendidikan Menengah dan Pendidikan Khusus"],[15,0,0,6330,7701,3,2,7,"Ditjen Guru dan Tenaga Kependidikan; Ditjen Pendidikan Menengah dan Pendidikan Khusus"],[15,0,1,6330,7701,1,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,0,0,6330,7701,1,5,15,"Ditjen Guru dan Tenaga Kependidikan; Ditjen Pendidikan Menengah dan Pendidikan Khusus"],[15,0,0,6330,7701,19,1,5,"Ditjen Guru dan Tenaga Kependidikan"],[15,25,0,6330,7701,7,1,4,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,0,1,6330,7701,15,1,1,"Sekretariat Jenderal"],[15,4,0,6330,8735,16,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,0,0,6330,7701,14,1,5,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,2,0,6330,8735,33,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,22,0,6330,7701,48,1,4,"Sekretariat Jenderal"],[15,22,1,6330,7701,3,2,2,"Sekretariat Jenderal; Inspektorat Jenderal"],[15,11,0,6330,8735,2,3,29,"Inspektorat Jenderal"],[15,25,1,6330,7701,7,1,1,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,10,0,6330,8735,1,1,1,"Badan Pengembangan dan Pembinaan Bahasa"],[15,16,0,6330,8735,65,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,22,0,6330,7701,20,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,22,0,6330,7701,32,1,1,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,22,0,6330,7701,2,2,2,"Ditjen Guru dan Tenaga Kependidikan; Sekretariat Jenderal"],[15,0,0,6330,7701,2,3,9,"Sekretariat Jenderal"],[15,22,0,6330,7701,10,1,1,"Ditjen Guru dan Tenaga Kependidikan"],[15,17,0,6330,8735,2,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,24,0,6330,8735,1,3,5,"Ditjen Guru dan Tenaga Kependidikan"],[15,22,0,6330,7701,1,3,3,"Badan Kebijakan Pendidikan Dasar dan Menengah; Sekretariat Jenderal"],[15,22,0,6330,7701,16,2,2,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal; Ditjen Guru dan Tenaga Kependidikan"],[15,0,0,6330,7701,11,2,3,"Sekretariat Jenderal; Ditjen Guru dan Tenaga Kependidikan"],[15,17,0,6330,8735,9,1,2,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,24,0,6330,8735,39,1,2,"Ditjen Guru dan Tenaga Kependidikan"],[15,4,0,6330,8735,2,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,22,0,6330,7701,33,1,1,"Ditjen Guru dan Tenaga Kependidikan"],[15,3,0,6330,8735,1,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,4,0,6330,8735,1,1,1,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,22,0,6330,7701,8,1,1,"Ditjen Guru dan Tenaga Kependidikan"],[15,22,0,6330,7701,4,1,2,"Sekretariat Jenderal"],[15,0,0,6330,7701,15,1,13,"Sekretariat Jenderal"],[15,16,0,6330,8735,2,1,1,"Badan Pengembangan dan Pembinaan Bahasa"],[15,0,0,6330,7701,9,1,3,"Badan Kebijakan Pendidikan Dasar dan Menengah"],[15,0,1,6330,7701,2,1,1,"Sekretariat Jenderal"],[15,22,0,6330,7701,17,1,1,"Ditjen PAUD, Pendidikan Dasar, dan Pendidikan Nonformal dan Informal"],[15,24,0,6330,8735,15,1,2,"Ditjen Guru dan Tenaga Kependidikan"],[16,22,0,2786,6702,35,10,10,"Ditjen Lahan dan Irigasi Pertanian"],[16,16,0,2786,7381,2,3,3,"Badan Perakitan dan Modernisasi Pertanian; Ditjen Prasarana dan Sarana Pertanian"],[16,10,0,2786,7381,2,4,5,"Badan Perakitan dan Modernisasi Pertanian"],[16,2,0,2786,7381,11,5,6,"Badan Penyuluhan dan Pengembangan SDM Pertanian; Sekretariat Jenderal"],[16,11,0,2786,7381,1,2,2,"Inspektorat Jenderal"],[16,0,0,2786,6702,2,11,21,"Ditjen Perkebunan"],[16,3,0,2786,7381,3,1,1,"Badan Perakitan dan Modernisasi Pertanian"],[16,22,2,2786,6702,15,2,2,"Ditjen Hortikultura; Ditjen Perkebunan"],[16,15,0,2786,7381,32,1,12,"Sekretariat Jenderal"],[16,22,0,2786,6702,15,9,10,"Ditjen Hortikultura; Ditjen Perkebunan"],[16,4,0,2786,7381,17,1,4,"Sekretariat Jenderal"],[16,0,0,2786,6702,3,3,5,"Badan Penyuluhan dan Pengembangan SDM Pertanian; Ditjen Lahan dan Irigasi Pertanian"],[16,2,0,2786,7381,3,1,2,"Sekretariat Jenderal"],[16,0,0,2786,6702,8,1,3,"Badan Penyuluhan dan Pengembangan SDM Pertanian"],[16,19,0,2786,7381,14,1,1,"Ditjen Peternakan dan Kesehatan Hewan"],[16,4,0,2786,7381,2,1,1,"Ditjen Tanaman Pangan"],[16,2,0,2786,7381,15,3,4,"Badan Perakitan dan Modernisasi Pertanian; Sekretariat Jenderal"],[16,22,0,2786,6702,11,2,4,"Sekretariat Jenderal; Ditjen Peternakan dan Kesehatan Hewan"],[16,24,0,2786,6702,4,3,9,"Badan Penyuluhan dan Pengembangan SDM Pertanian"],[16,24,0,2786,6702,11,1,1,"Badan Penyuluhan dan Pengembangan SDM Pertanian"],[16,22,0,2786,6702,34,1,1,"Badan Perakitan dan Modernisasi Pertanian"],[16,3,0,2786,7381,64,1,1,"Ditjen Tanaman Pangan"],[16,2,0,2786,7381,46,12,25,"Ditjen Lahan dan Irigasi Pertanian"],[16,4,2,2786,7381,17,1,1,"Sekretariat Jenderal"],[16,2,0,2786,7381,14,1,1,"Sekretariat Jenderal"],[16,2,0,2786,7381,43,2,6,"Sekretariat Jenderal; Badan Penyuluhan dan Pengembangan SDM Pertanian"],[16,0,1,2786,6702,2,3,3,"Badan Penyuluhan dan Pengembangan SDM Pertanian; Ditjen Perkebunan"],[16,2,0,2786,7381,35,4,4,"Badan Perakitan dan Modernisasi Pertanian"],[16,0,0,2786,6702,1,1,2,"Sekretariat Jenderal"],[16,22,1,2786,6702,35,1,1,"Ditjen Lahan dan Irigasi Pertanian"],[16,2,0,2786,7381,42,1,1,"Ditjen Tanaman Pangan"],[16,2,0,2786,7381,40,1,2,"Ditjen Lahan dan Irigasi Pertanian"],[16,17,0,2786,7381,2,1,1,"Badan Perakitan dan Modernisasi Pertanian"],[16,0,1,2786,6702,3,1,1,"Badan Penyuluhan dan Pengembangan SDM Pertanian"],[16,22,0,2786,6702,6,1,1,"Sekretariat Jenderal"],[17,2,0,5500,7500,35,56,58,"Polda Papua Tengah; Korbrimob Polri"],[17,2,2,5500,7500,35,1,1,"Korbrimob Polri"],[17,6,0,5500,7500,1,1,1,"Polda Papua Tengah"],[17,2,0,5500,7500,33,1,1,"Polda Bali"],[17,2,0,5500,7500,3,3,3,"Polda Riau"],[18,22,0,7662,8296,31,1,632,"PSTI - Mahkamah Agung RI"],[18,22,1,7662,8296,31,1,84,"PSTI - Mahkamah Agung RI"]],"totals":[["S-1 TEKNIK INFORMATIKA",939,4374],["S-1 SISTEM INFORMASI",1243,4403],["S-1 TEKNOLOGI INFORMASI",828,3628],["S-1 ILMU KOMPUTER",543,3143],["S-1 INFORMATIKA",483,2261],["S-1 TEKNIK KOMPUTER",332,1968],["S-1 SAINS DATA",283,7593]]};
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('id-ID');
+const rp=k=>'Rp'+(k/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';
+const short=j=>j.replace('S-1 ','').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const st={j:0,inst:'',jen:'',q:'',s:'k',n:12};
+const rows=D.rows.map(r=>({i:r[0],jb:r[1],je:r[2],gmin:r[3],gmax:r[4],m:r[5],n:r[6],k:r[7],loc:r[8]}));
+$('#chips').innerHTML=D.totals.map((t,i)=>`<button class="chip" data-j="${i}" aria-pressed="${i===0}">${esc(short(t[0]))}<b>${fmt(t[1])}</b></button>`).join('');
+$('#fInst').innerHTML+=D.inst.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+$('#fJen').innerHTML+=D.jen.map((n,i)=>`<option value="${i}">${esc(n.charAt(0)+n.slice(1).toLowerCase())}</option>`).join('');
+function anim(el,to,f){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:500;const step=t=>{const p=d?Math.min(1,(t-t0)/d):1;el.textContent=f(Math.round(from+(to-from)*(1-(1-p)**3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function render(){
+  const jr=rows.filter(r=>r.m>>st.j&1);
+  const base=jr.filter(r=>st.jen===''||r.je==st.jen);
+  let f=base.filter(r=>(st.inst===''||r.i==st.inst)&&(!st.q||D.jab[r.jb].toLowerCase().includes(st.q)));
+  f.sort(st.s==='k'?(a,b)=>b.k-a.k||b.gmax-a.gmax:(a,b)=>b.gmax-a.gmax||b.k-a.k);
+  anim($('#kF'),f.reduce((s,r)=>s+r.n,0),fmt);
+  anim($('#kK'),f.reduce((s,r)=>s+r.k,0),fmt);
+  anim($('#kI'),new Set(f.map(r=>r.i)).size,fmt);
+  const g=f.length?Math.max(...f.map(r=>r.gmax)):0;$('#kG').textContent=g?rp(g):'–';
+  $('#lt').textContent='Formasi '+short(D.J[st.j]);
+  $('#lm').textContent=`${fmt(f.length)} kelompok formasi · urut ${st.s==='k'?'kursi terbanyak':'gaji tertinggi'}`;
+  const mk=Math.max(1,...f.map(r=>r.k));
+  $('#list').innerHTML=f.length?f.slice(0,st.n).map(r=>`<div class="row"><div><h3>${esc(D.jab[r.jb].toLowerCase())}</h3><div class="in">${esc(D.inst[r.i])}</div><div class="loc">${esc(r.loc)}${r.n>2?` dan ${fmt(r.n-2)} lokasi lain`:''}</div><div><span class="tag">${esc(D.jen[r.je].toLowerCase())}</span><span class="tag">${rp(r.gmin)} – ${rp(r.gmax)}</span>${r.n>1?`<span class="tag r">${fmt(r.n)} formasi</span>`:''}</div></div><div class="seat"><span class="num">${fmt(r.k)}</span><small>kursi</small></div><div class="sb"><i style="width:${(r.k/mk*100).toFixed(1)}%"></i></div></div>`).join(''):'<p class="empty">Tidak ada formasi untuk saringan ini. Coba reset.</p>';
+  $('#more').hidden=f.length<=st.n;
+  const by={};base.forEach(r=>by[r.i]=(by[r.i]||0)+r.k);
+  const hs=Object.entries(by).sort((a,b)=>b[1]-a[1]);const hm=Math.max(1,...hs.map(h=>h[1]));
+  $('#hb').innerHTML=hs.map(([i,k])=>`<div><span>${esc(D.inst[i].replace('Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional','Kemendukbangga/BKKBN'))}</span><em>${fmt(k)}</em><s><i style="width:${(k/hm*100).toFixed(1)}%"></i></s></div>`).join('');
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.j==st.j));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.s));
+  try{localStorage.setItem('pcpns',JSON.stringify({j:st.j,s:st.s}))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem('pcpns')||'{}');if(s.j!=null&&D.J[s.j])st.j=s.j;if(s.s)st.s=s.s}catch(e){}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.j=+b.dataset.j;st.n=12;render()});
+$('#fInst').addEventListener('change',e=>{st.inst=e.target.value;st.n=12;render()});
+$('#fJen').addEventListener('change',e=>{st.jen=e.target.value;st.n=12;render()});
+$('#fQ').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();st.n=12;render()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.s=b.dataset.s;render()});
+$('#more').addEventListener('click',()=>{st.n+=12;render()});
+$('#reset').addEventListener('click',()=>{Object.assign(st,{inst:'',jen:'',q:'',s:'k',n:12});$('#fInst').value='';$('#fJen').value='';$('#fQ').value='';render()});
+window.__st=st;window.__render=render;
+render();
+}
+</script>
+</body>
+</html>
